@@ -1,6 +1,6 @@
 Summary: Helps troubleshoot SELinux problems
 Name: setroubleshoot
-Version: 3.2.13
+Version: 3.2.17
 Release: 2%{?dist}
 License: GPLv2+
 Group: Applications/System
@@ -16,20 +16,16 @@ BuildRequires: desktop-file-utils dbus-glib-devel gtk2-devel libnotify-devel aud
 Requires: %{name}-server = %{version}-%{release} 
 Requires: pygtk2-libglade >= 2.9.2
 Requires: gtk2
-Requires: libreport-gtk
-Requires: yum
+Requires: libreport-gtk, libreport-python
 Requires(post): desktop-file-utils
 Requires(post): dbus
 Requires(postun): desktop-file-utils
 Requires(postun): dbus
-Requires: notify-python
 
 BuildRequires: xdg-utils
 Requires: xdg-utils
 
-%global python_sitelib %(%{__python} -c "from distutils.sysconfig import get_python_lib; print get_python_lib(1)")
-
-%global pkgpythondir  %{python_sitelib}/%{name}
+%global pkgpythondir  %{python_sitearch}/%{name}
 %define pkgguidir     %{_datadir}/%{name}/gui
 %define pkgdatadir    %{_datadir}/%{name}
 %define pkglibexecdir %{_prefix}/libexec/%{name}
@@ -109,9 +105,6 @@ Requires: dbus
 Requires: dbus-python
 Requires: polkit
 
-Requires(post):   /sbin/service
-Requires(preun):  /sbin/service
-
 %description server
 Provides tools to help diagnose SELinux problems. When AVC messages
 are generated an alert can be generated that will give information
@@ -125,9 +118,8 @@ to user preference. The same tools can be run on existing log files.
 %systemd_postun_with_restart auditd.service
 
 %triggerun server -- %{name}-server < 2.1.1
-/sbin/service %{name} stop >/dev/null 2>&1 || :
-chkconfig --del %{name}  || :
-
+/usr/bin/systemctl --no-reload disable %{name} >/dev/null 2>&1 || :
+/usr/bin/systemctl stop %{name} >/dev/null 2>&1 || :
 %clean 
 rm -rf %{buildroot}
 
@@ -136,7 +128,7 @@ rm -rf %{buildroot}
 %{_bindir}/sealert
 %{_sbindir}/sedispatch
 %{_sbindir}/setroubleshootd
-%{python_sitelib}/setroubleshoot*.egg-info
+%{python_sitearch}/setroubleshoot*.egg-info
 %dir %attr(0755,root,root) %{pkgconfigdir}
 %dir %attr(0755,root,root) %{pkgpythondir}
 %{pkgpythondir}/Plugin.py*
@@ -176,6 +168,34 @@ rm -rf %{buildroot}
 %{_datadir}/dbus-1/system-services/org.fedoraproject.SetroubleshootFixit.service
 
 %changelog
+* Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 3.2.17-2
+- Mass rebuild 2014-01-24
+
+* Mon Jan 20 2014 Dan Walsh <dwalsh@redhat.com> - 3.2.17-1
+- Fix unicode settings
+Resolves: #1046914
+
+* Tue Jan 7 2014 Dan Walsh <dwalsh@redhat.com> - 3.2.16-2
+- Remove requires for notify-python and yum
+
+* Thu Jan 2 2014 Dan Walsh <dwalsh@redhat.com> - 3.2.16-1
+- Don't error out on no policy installed
+- Update translations.
+
+* Thu Jan 2 2014 Dan Walsh <dwalsh@redhat.com> - 3.2.15-2
+- Eliminate requirement on service script.
+
+* Tue Dec 3 2013 Dan Walsh <dwalsh@redhat.com> - 3.2.15-1
+- Update Lanquages
+- Use setup.py in Makefile for setroubleshoot dir
+
+* Wed Nov 20 2013 Dan Walsh <dwalsh@redhat.com> - 3.2.14-2
+- Add requires for libreport-python
+
+* Mon Sep 16 2013 Dan Walsh <dwalsh@redhat.com> - 3.2.14-1
+- Remove "the the" typo from code.
+- Update Translations
+
 * Tue Sep 10 2013 Dan Walsh <dwalsh@redhat.com> - 3.2.13-2
 - Move some of the Requires block down to -server package
 
