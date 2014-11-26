@@ -1,13 +1,14 @@
 Summary: Helps troubleshoot SELinux problems
 Name: setroubleshoot
 Version: 3.2.17
-Release: 2%{?dist}
+Release: 3%{?dist}
 License: GPLv2+
 Group: Applications/System
 URL: https://fedorahosted.org/setroubleshoot
 # git clone git://git.fedorahosted.org/git/setroubleshoot.git; cd setroubleshoot
 # git archive --prefix setroubleshoot-3.0.10/426cf8ea7a38e8c5179981219d831368161b65f2 > setroubleshoot-3.0.10.tar.gz
 Source0: %{name}-%{version}.tar.gz
+Patch1: setroubleshoot-3.2.17-audit_data.patch
 BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 BuildRequires: perl-XML-Parser
 BuildRequires: libcap-ng-devel
@@ -71,6 +72,7 @@ fi
 
 %prep
 %setup -q
+%patch1 -p1 -b .audit_data
 
 %build
 %configure
@@ -168,6 +170,10 @@ rm -rf %{buildroot}
 %{_datadir}/dbus-1/system-services/org.fedoraproject.SetroubleshootFixit.service
 
 %changelog
+* Thu Sep 11 2014 Miroslav Grepl <mgrepl@redhat.com> - 3.2.17-3
+- Fix setroubleshoot to give restorecon optin in sealert
+Resolves:#1132470
+
 * Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 3.2.17-2
 - Mass rebuild 2014-01-24
 

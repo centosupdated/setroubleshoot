@@ -1,0 +1,11 @@
+--- setroubleshoot-3.2.17/src/setroubleshoot/audit_data.py.old	2014-09-11 17:20:13.072713554 +0200
++++ setroubleshoot-3.2.17/src/setroubleshoot/audit_data.py	2014-09-11 17:21:01.976494556 +0200
+@@ -894,6 +894,8 @@
+                     path = self.tclass
+ 
+         self.tpath = self.decodehex(path)                    
++        if self.tpath == '':
++            self.tpath = path
+ 
+         if self.tpath is None:
+             if self.tclass == "filesystem":
