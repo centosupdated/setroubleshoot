@@ -1,7 +1,7 @@
 Summary: Helps troubleshoot SELinux problems
 Name: setroubleshoot
 Version: 3.2.17
-Release: 3%{?dist}
+Release: 4.1%{?dist}
 License: GPLv2+
 Group: Applications/System
 URL: https://fedorahosted.org/setroubleshoot
@@ -9,6 +9,8 @@ URL: https://fedorahosted.org/setroubleshoot
 # git archive --prefix setroubleshoot-3.0.10/426cf8ea7a38e8c5179981219d831368161b65f2 > setroubleshoot-3.0.10.tar.gz
 Source0: %{name}-%{version}.tar.gz
 Patch1: setroubleshoot-3.2.17-audit_data.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1203352
+Patch2: setroubleshoot-3.2.17-get_rpm_nvr_by_.patch
 BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 BuildRequires: perl-XML-Parser
 BuildRequires: libcap-ng-devel
@@ -73,6 +75,7 @@ fi
 %prep
 %setup -q
 %patch1 -p1 -b .audit_data
+%patch2 -p1 -b .get_rpm_nvr_by
 
 %build
 %configure
@@ -170,6 +173,10 @@ rm -rf %{buildroot}
 %{_datadir}/dbus-1/system-services/org.fedoraproject.SetroubleshootFixit.service
 
 %changelog
+* Mon Mar 23 2015 Petr Lautrbach <plautrba@redhat.com> 3.2.17-4.1
+- Fix get_rpm_nvr_*_temporary functions
+Resolves:#1203352
+
 * Thu Sep 11 2014 Miroslav Grepl <mgrepl@redhat.com> - 3.2.17-3
 - Fix setroubleshoot to give restorecon optin in sealert
 Resolves:#1132470
