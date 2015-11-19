@@ -1,17 +1,17 @@
 Summary: Helps troubleshoot SELinux problems
 Name: setroubleshoot
-Version: 3.2.17
-Release: 4.1%{?dist}
+Version: 3.2.24
+Release: 1.1%{?dist}
 License: GPLv2+
 Group: Applications/System
 URL: https://fedorahosted.org/setroubleshoot
-# git clone git://git.fedorahosted.org/git/setroubleshoot.git; cd setroubleshoot
-# git archive --prefix setroubleshoot-3.0.10/426cf8ea7a38e8c5179981219d831368161b65f2 > setroubleshoot-3.0.10.tar.gz
+# git clone https://github.com/fedora-selinux/setroubleshoot.git
+# cd setroubleshoot/framework/
+# git checkout setroubleshoot-%{version}
+# ./autogen.sh
+# make dist
 Source0: %{name}-%{version}.tar.gz
-Patch1: setroubleshoot-3.2.17-audit_data.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=1203352
-Patch2: setroubleshoot-3.2.17-get_rpm_nvr_by_.patch
-BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
+Source1: %{name}.tmpfiles
 BuildRequires: perl-XML-Parser
 BuildRequires: libcap-ng-devel
 BuildRequires: intltool gettext python
@@ -35,6 +35,7 @@ Requires: xdg-utils
 %define pkgvardatadir %{_localstatedir}/lib/%{name}
 %define pkgconfigdir  %{_sysconfdir}/%{name}
 %global pkgdatabase   %{pkgvardatadir}/setroubleshoot_database.xml
+%define username      setroubleshoot
 
 %description
 setroubleshoot GUI. Application that allows you to view setroubleshoot-server 
@@ -55,6 +56,8 @@ to user preference. The same tools can be run on existing log files.
 %{pkgpythondir}/browser.py*
 %{pkgpythondir}/gui_utils.py*
 %{_bindir}/seapplet
+%attr(0644,root,root) %{_tmpfilesdir}/%{name}.conf
+%attr(0711,setroubleshoot,setroubleshoot) %dir /run/setroubleshoot
 
 %post
 touch --no-create %{_datadir}/icons/hicolor || :
@@ -74,8 +77,6 @@ fi
 
 %prep
 %setup -q
-%patch1 -p1 -b .audit_data
-%patch2 -p1 -b .get_rpm_nvr_by
 
 %build
 %configure
@@ -86,9 +87,14 @@ rm -rf %{buildroot}
 make DESTDIR=%{buildroot} install
 desktop-file-install --vendor="" --dir=%{buildroot}%{_datadir}/applications %{buildroot}/%{_datadir}/applications/%{name}.desktop
 mkdir -p %{buildroot}%{pkgvardatadir}
+mkdir -p %{buildroot}/run/setroubleshoot
 touch %{buildroot}%{pkgdatabase}
 touch %{buildroot}%{pkgvardatadir}/email_alert_recipients
 rm -rf %{buildroot}/usr/share/doc/
+# create /run/setroubleshoot on boot
+install -m644 -D %{SOURCE1} $RPM_BUILD_ROOT%{_tmpfilesdir}/%{name}.conf
+
+
 %find_lang %{name}
 
 %package server
@@ -109,12 +115,16 @@ Requires: pygobject2
 Requires: dbus
 Requires: dbus-python
 Requires: polkit
+Requires(pre): /usr/sbin/useradd /usr/sbin/groupadd
 
 %description server
 Provides tools to help diagnose SELinux problems. When AVC messages
 are generated an alert can be generated that will give information
 about the problem and help track its resolution. Alerts can be configured
 to user preference. The same tools can be run on existing log files.
+
+%pre server
+getent passwd %{username} >/dev/null || useradd -r -U -s /sbin/nologin -d %{pkgvardatadir} %{username}
 
 %post server
 %systemd_post auditd.service
@@ -125,11 +135,16 @@ to user preference. The same tools can be run on existing log files.
 %triggerun server -- %{name}-server < 2.1.1
 /usr/bin/systemctl --no-reload disable %{name} >/dev/null 2>&1 || :
 /usr/bin/systemctl stop %{name} >/dev/null 2>&1 || :
+
+%triggerun server -- %{name}-server < 3.2.24
+chown -R setroubleshoot:setroubleshoot %{pkgvardatadir}
+
 %clean 
 rm -rf %{buildroot}
 
 %files server -f %{name}.lang 
 %defattr(-,root,root,-)
+%{_datadir}/appdata/*.appdata.xml
 %{_bindir}/sealert
 %{_sbindir}/sedispatch
 %{_sbindir}/setroubleshootd
@@ -160,9 +175,9 @@ rm -rf %{buildroot}
 %{pkgdatadir}/updater.py*
 %config(noreplace) %{pkgconfigdir}/%{name}.conf
 %config(noreplace) %{_sysconfdir}/dbus-1/system.d/org.fedoraproject.Setroubleshootd.conf
-%dir %{pkgvardatadir}
-%ghost %attr(0600,root,root) %{pkgdatabase}
-%ghost %attr(0644,root,root) %{pkgvardatadir}/email_alert_recipients
+%attr(0700,setroubleshoot,setroubleshoot) %dir %{pkgvardatadir}
+%ghost %attr(0600,setroubleshoot,setroubleshoot) %{pkgdatabase}
+%ghost %attr(0644,setroubleshoot,setroubleshoot) %{pkgvardatadir}/email_alert_recipients
 %{_mandir}/man8/sealert.8.gz
 %{_mandir}/man8/sedispatch.8.gz
 %{_mandir}/man8/setroubleshootd.8.gz
@@ -173,6 +188,15 @@ rm -rf %{buildroot}
 %{_datadir}/dbus-1/system-services/org.fedoraproject.SetroubleshootFixit.service
 
 %changelog
+* Fri Aug 14 2015 Petr Lautrbach <plautrba@redhat.com> 3.2.24-1.1
+- Stop sending syslog.LOG_DEBUG Messages unless loglevel is set to debug
+- Add the policy rpm string to the user comments of an already reported bug from jfilak@redhat.com
+- Remove at_console lines from policykit so cockpit can use dbus interfaces.
+- Fix handling of target paths that decode screws up
+- Provide the policy rpm in Bugzilla bug reports by jfilak@redhat.com
+- setroubleshootd is set to be run as setroubleshoot user instead of root user
+- translations updated from https://fedora.zanata.org/project/view/setroubleshoot
+
 * Mon Mar 23 2015 Petr Lautrbach <plautrba@redhat.com> 3.2.17-4.1
 - Fix get_rpm_nvr_*_temporary functions
 Resolves:#1203352
