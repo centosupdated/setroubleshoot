@@ -1,0 +1,51 @@
+From 5bc7625b06ebaddf9091b932a98124ebf8c8ca46 Mon Sep 17 00:00:00 2001
+From: Petr Lautrbach <plautrba@redhat.com>
+Date: Wed, 22 Jun 2016 13:51:02 +0200
+Subject: [PATCH 5/5] framework: Catch all subprocess exceptions
+
+Some exceptions were not correctly handled so that setroubleshootd could
+stop work, e.g., in a case where there's no 'locate' in the system
+
+Fixes regression brought by e69378d7:
+
+  File "/usr/lib64/python2.7/subprocess.py", line 568, in check_output
+    process = Popen(stdout=PIPE, *popenargs, **kwargs)
+  File "/usr/lib64/python2.7/subprocess.py", line 711, in __init__
+    errread, errwrite)
+  File "/usr/lib64/python2.7/subprocess.py", line 1327, in _execute_child
+    raise child_exception
+OSError: [Errno 2] No such file or directory
+---
+ framework/src/sealert                      | 2 ++
+ framework/src/setroubleshoot/audit_data.py | 2 +-
+ 2 files changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/framework/src/sealert b/framework/src/sealert
+index 1c7b929..3a9428e 100755
+--- a/framework/src/sealert
++++ b/framework/src/sealert
+@@ -160,6 +160,8 @@ def fix_lookup_id(local_id, analysis_id):
+                         print _("Successfully ran %s" % ' '.join(command))
+                     except subprocess.CalledProcessError as e:
+                         print(e.output)
++                    except:
++                        pass
+                     cl.main_loop.quit()
+                     return
+         print _("Plugin %s not valid for %s id") % (analysis_id, local_id)
+diff --git a/framework/src/setroubleshoot/audit_data.py b/framework/src/setroubleshoot/audit_data.py
+index 9656454..67f49a4 100644
+--- a/framework/src/setroubleshoot/audit_data.py
++++ b/framework/src/setroubleshoot/audit_data.py
+@@ -876,7 +876,7 @@ class AVC:
+                                     break
+                             except:
+                                 pass
+-                    except subprocess.CalledProcessError as e:
++                    except:
+                         pass
+ 
+         if path is not None:
+-- 
+2.7.4
+

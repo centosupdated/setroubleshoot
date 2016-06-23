@@ -1,0 +1,24 @@
+From d32369012bc7292716f93c525f3e067932923561 Mon Sep 17 00:00:00 2001
+From: Petr Lautrbach <plautrba@redhat.com>
+Date: Tue, 21 Jun 2016 16:25:45 +0200
+Subject: [PATCH] framework: Minor fixup of commit e69378d7
+
+---
+ framework/src/setroubleshoot/audit_data.py | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/framework/src/setroubleshoot/audit_data.py b/framework/src/setroubleshoot/audit_data.py
+index 043d202..9656454 100644
+--- a/framework/src/setroubleshoot/audit_data.py
++++ b/framework/src/setroubleshoot/audit_data.py
+@@ -868,6 +868,7 @@ class AVC:
+                     try:
+                         output = subprocess.check_output(command,
+                                                          stderr=subprocess.STDOUT)
++                        ino = int(inodestr)
+                         for file in output.split("\n"):
+                             try:
+                                 if int(os.lstat(file).st_ino) == ino:
+-- 
+2.7.4
+

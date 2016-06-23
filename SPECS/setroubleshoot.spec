@@ -1,7 +1,7 @@
 Summary: Helps troubleshoot SELinux problems
 Name: setroubleshoot
 Version: 3.2.24
-Release: 1.1%{?dist}
+Release: 4%{?dist}
 License: GPLv2+
 Group: Applications/System
 URL: https://fedorahosted.org/setroubleshoot
@@ -12,6 +12,10 @@ URL: https://fedorahosted.org/setroubleshoot
 # make dist
 Source0: %{name}-%{version}.tar.gz
 Source1: %{name}.tmpfiles
+Patch1: 0001-framework-Do-not-use-dangerous-shell-True.patch
+Patch2: 0002-framework-Use-subprocess.check_output-with-a-sequenc.patch
+Patch3: 0003-framework-Minor-fixup-of-commit-e69378d7.patch
+Patch4: 0004-framework-Catch-all-subprocess-exceptions.patch
 BuildRequires: perl-XML-Parser
 BuildRequires: libcap-ng-devel
 BuildRequires: intltool gettext python
@@ -76,7 +80,7 @@ fi
 
 
 %prep
-%setup -q
+%autosetup -p 2 -S git
 
 %build
 %configure
@@ -132,10 +136,6 @@ getent passwd %{username} >/dev/null || useradd -r -U -s /sbin/nologin -d %{pkgv
 %postun server
 %systemd_postun_with_restart auditd.service
 
-%triggerun server -- %{name}-server < 2.1.1
-/usr/bin/systemctl --no-reload disable %{name} >/dev/null 2>&1 || :
-/usr/bin/systemctl stop %{name} >/dev/null 2>&1 || :
-
 %triggerun server -- %{name}-server < 3.2.24
 chown -R setroubleshoot:setroubleshoot %{pkgvardatadir}
 
@@ -188,6 +188,15 @@ rm -rf %{buildroot}
 %{_datadir}/dbus-1/system-services/org.fedoraproject.SetroubleshootFixit.service
 
 %changelog
+* Wed Jun 22 2016 Petr Lautrbach <plautrba@redhat.com> - 3.2.24-4
+- Catch all subprocess module exceptions
+
+* Tue Jun 21 2016 Petr Lautrbach <plautrba@redhat.com> - 3.2.24-3
+- Use subprocess.check_output() with a sequence of program arguments
+
+* Wed Jun 15 2016 Petr Lautrbach <plautrba@redhat.com> - 3.2.24-2
+- Do not use dangerous shell=True
+
 * Fri Aug 14 2015 Petr Lautrbach <plautrba@redhat.com> 3.2.24-1.1
 - Stop sending syslog.LOG_DEBUG Messages unless loglevel is set to debug
 - Add the policy rpm string to the user comments of an already reported bug from jfilak@redhat.com
