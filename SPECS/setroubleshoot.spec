@@ -1,21 +1,16 @@
 Summary: Helps troubleshoot SELinux problems
 Name: setroubleshoot
-Version: 3.2.24
-Release: 4%{?dist}
+Version: 3.2.27.2
+Release: 3%{?dist}
 License: GPLv2+
 Group: Applications/System
 URL: https://fedorahosted.org/setroubleshoot
-# git clone https://github.com/fedora-selinux/setroubleshoot.git
-# cd setroubleshoot/framework/
-# git checkout setroubleshoot-%{version}
-# ./autogen.sh
-# make dist
-Source0: %{name}-%{version}.tar.gz
+Source0: https://fedorahosted.org/releases/s/e/setroubleshoot/%{name}-%{version}.tar.gz
 Source1: %{name}.tmpfiles
-Patch1: 0001-framework-Do-not-use-dangerous-shell-True.patch
-Patch2: 0002-framework-Use-subprocess.check_output-with-a-sequenc.patch
-Patch3: 0003-framework-Minor-fixup-of-commit-e69378d7.patch
-Patch4: 0004-framework-Catch-all-subprocess-exceptions.patch
+# fedora-selinu/setroubleshoot
+# $ git format-patch setroubleshoot-%{version}...master
+# $ declare -i p=1; for i in 00*.patch; do echo Patch$p: $i; p=p+1; done
+Patch1: 0001-framework-Update-translations-from-https-fedora.zana.patch
 BuildRequires: perl-XML-Parser
 BuildRequires: libcap-ng-devel
 BuildRequires: intltool gettext python
@@ -60,8 +55,6 @@ to user preference. The same tools can be run on existing log files.
 %{pkgpythondir}/browser.py*
 %{pkgpythondir}/gui_utils.py*
 %{_bindir}/seapplet
-%attr(0644,root,root) %{_tmpfilesdir}/%{name}.conf
-%attr(0711,setroubleshoot,setroubleshoot) %dir /run/setroubleshoot
 
 %post
 touch --no-create %{_datadir}/icons/hicolor || :
@@ -105,7 +98,7 @@ install -m644 -D %{SOURCE1} $RPM_BUILD_ROOT%{_tmpfilesdir}/%{name}.conf
 Summary: SELinux troubleshoot server
 Group: Applications/System
 
-Requires: %{name}-plugins >= 3.0.14
+Requires: %{name}-plugins >= 3.0.62
 Requires: audit >= 1.2.6-3
 Requires: audit-libs-python >= 1.2.6-3
 Requires: libxml2-python
@@ -186,16 +179,55 @@ rm -rf %{buildroot}
 %{_datadir}/polkit-1/actions/org.fedoraproject.setroubleshootfixit.policy
 %config(noreplace) %{_sysconfdir}/dbus-1/system.d/org.fedoraproject.SetroubleshootFixit.conf
 %{_datadir}/dbus-1/system-services/org.fedoraproject.SetroubleshootFixit.service
+%attr(0644,root,root) %{_tmpfilesdir}/%{name}.conf
+%attr(0711,setroubleshoot,setroubleshoot) %dir %{_rundir}/setroubleshoot
+%doc AUTHORS COPYING ChangeLog DBUS.md NEWS README TODO
 
 %changelog
-* Wed Jun 22 2016 Petr Lautrbach <plautrba@redhat.com> - 3.2.24-4
+* Fri Jul 01 2016 Petr Lautrbach <plautrba@redhat.com> - 3.2.27.2-3
+- Translations updated from https://fedora.zanata.org/project/view/setroubleshoot
+
+* Thu Jun 23 2016 Petr Lautrbach <plautrba@redhat.com> - 3.2.27.2-2
+- Require at least setroubleshoot-plugins-3.0.62-1
+
+* Wed Jun 22 2016 Petr Lautrbach <plautrba@redhat.com> - 3.2.27.2-1
 - Catch all subprocess module exceptions
 
-* Tue Jun 21 2016 Petr Lautrbach <plautrba@redhat.com> - 3.2.24-3
+* Tue Jun 21 2016 Petr Lautrbach <plautrba@redhat.com> - 3.2.27.1-1
 - Use subprocess.check_output() with a sequence of program arguments
 
-* Wed Jun 15 2016 Petr Lautrbach <plautrba@redhat.com> - 3.2.24-2
+* Wed Jun 15 2016 Petr Lautrbach <plautrba@redhat.com> - 3.2.26.2-2
 - Do not use dangerous shell=True
+
+* Fri Jun 03 2016 Petr Lautrbach <plautrba@redhat.com> - 3.2.26.2-1
+- fixed get_all_alerts_since()
+
+* Thu Jun 02 2016 Petr Lautrbach <plautrba@redhat.com> - 3.2.26.1-1
+- fixed get_all_alerts_ignored()
+
+* Thu Jun 02 2016 Petr Lautrbach <plautrba@redhat.com> - 3.2.26-1
+- get_alert() and get_all_alerts_since() DBUS APIs change to use
+  number of microseconds instead of date string
+- level = debug can be set separately for sealert_log and setroubleshootd_log
+- added new directive to setroubleshootd_log - log_full_report = True|False
+- added new methods to DBUS API:
+  set_filter(), get_all_alerts_ignored(), delete_alert()
+- suggest my-<command>.pp modules instead of mypol.pp
+- setroubleshoot.conf cleanup
+- bug fixes
+
+* Sat Apr 16 2016 Petr Lautrbach <plautrba@redhat.com> - 3.2.25-2
+- Fix sealert -l '*' traceback (#1263218)
+
+* Fri Apr 15 2016 Petr Lautrbach <plautrba@redhat.com> - 3.2.25-1
+- Extended DBUS API, see DBUS.md
+- get_alert() DBUS API extended with more parameters
+- sedispatch uses a timeout when collecting audit events (#1322771)
+- setroubleshoot: Ensure that dbus string param isn't null
+- Translations updated from https://fedora.zanata.org/project/view/setroubleshoot
+
+* Mon Feb 29 2016 Petr Lautrbach <plautrba@redhat.com> 3.2.24-2
+- Update and fix translation files (#1030375)
 
 * Fri Aug 14 2015 Petr Lautrbach <plautrba@redhat.com> 3.2.24-1.1
 - Stop sending syslog.LOG_DEBUG Messages unless loglevel is set to debug
