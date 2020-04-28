@@ -1,11 +1,14 @@
 Summary: Helps troubleshoot SELinux problems
 Name: setroubleshoot
-Version: 3.3.20
+Version: 3.3.22
 Release: 2%{?dist}
 License: GPLv2+
 URL: https://pagure.io/setroubleshoot
 Source0: https://releases.pagure.org/setroubleshoot/%{name}-%{version}.tar.gz
 Source1: %{name}.tmpfiles
+# git format-patch -N setroubleshoot-3.3.22 -- framework
+Patch0001: 0001-framework-sepolicy.info-returns-a-generator-not-a-li.patch
+Patch0002: 0002-framework-Log-plugin-exception-traceback-when-log-le.patch
 BuildRequires: gcc
 BuildRequires: libcap-ng-devel
 BuildRequires: intltool gettext python3 python3-devel
@@ -203,6 +206,18 @@ SELinux troubleshoot legacy applet
 %{_bindir}/seappletlegacy
 
 %changelog
+* Sat Jan 11 2020 Petr Lautrbach <plautrba@redhat.com> - 3.3.22-2
+- Log plugin exception traceback when log level is DEBUG
+- sepolicy.info() returns a generator, not a list (#1784564)
+
+* Thu Jan  2 2020 Petr Lautrbach <plautrba@redhat.com> - 3.3.22-1
+- sepolicy.info() returns a generator, not a list (#1784564)
+
+* Wed Dec 11 2019 Vit Mojzis <vmojzis@redhat.com> - 3.3.21-1
+- Use dbus.mainloop.glib.DBusGMainLoop() instead of dbus.glib
+- Fix AVC.__typeMatch to handle aliases properly
+- Handle sockets with abstract path properly (#1775135)
+
 * Fri Aug 16 2019 Vit Mojzis <vmojzis@redhat.com> - 3.3.20-2
 - Fix file mode of email_alert_recipients (#1741960)
 
