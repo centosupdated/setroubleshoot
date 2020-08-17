@@ -1,12 +1,12 @@
 Summary: Helps troubleshoot SELinux problems
 Name: setroubleshoot
-Version: 3.3.23
+Version: 3.3.24
 Release: 1%{?dist}
 License: GPLv2+
 URL: https://pagure.io/setroubleshoot
 Source0: https://releases.pagure.org/setroubleshoot/%{name}-%{version}.tar.gz
 Source1: %{name}.tmpfiles
-# git format-patch -N setroubleshoot-3.3.23 -- framework
+# git format-patch -N setroubleshoot-3.3.24 -- framework
 # i=1; for j in 00*patch; do printf "Patch%04d: %s\n" $i $j; i=$((i+1));done
 BuildRequires: gcc
 BuildRequires: libcap-ng-devel
@@ -208,6 +208,12 @@ SELinux troubleshoot legacy applet
 %{_bindir}/seappletlegacy
 
 %changelog
+* Wed Aug 12 2020 Vit Mojzis <vmojzis@redhat.com> - 3.3.24-1
+- Add 'fur' into shipped locales
+- Update translations (#1820570)
+- Log full reports with correct syslog identifier
+- Cancel pending alarm during AVC analyses
+
 * Mon Apr 27 2020 Vit Mojzis <vmojzis@redhat.com> - 3.3.23-1
 - browser: Check return value of Gdk.Screen().get_default() (#1574434)
 - Improve and unify error messages (#1763982)
