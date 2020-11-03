@@ -1,14 +1,13 @@
 Summary: Helps troubleshoot SELinux problems
 Name: setroubleshoot
-Version: 3.3.22
-Release: 2%{?dist}
+Version: 3.3.24
+Release: 1%{?dist}
 License: GPLv2+
 URL: https://pagure.io/setroubleshoot
 Source0: https://releases.pagure.org/setroubleshoot/%{name}-%{version}.tar.gz
 Source1: %{name}.tmpfiles
-# git format-patch -N setroubleshoot-3.3.22 -- framework
-Patch0001: 0001-framework-sepolicy.info-returns-a-generator-not-a-li.patch
-Patch0002: 0002-framework-Log-plugin-exception-traceback-when-log-le.patch
+# git format-patch -N setroubleshoot-3.3.24 -- framework
+# i=1; for j in 00*patch; do printf "Patch%04d: %s\n" $i $j; i=$((i+1));done
 BuildRequires: gcc
 BuildRequires: libcap-ng-devel
 BuildRequires: intltool gettext python3 python3-devel
@@ -62,6 +61,7 @@ to user preference. The same tools can be run on existing log files.
 %autosetup -p 2
 
 %build
+autoreconf -f
 %configure PYTHON=%{__python3} --enable-seappletlegacy=yes --with-auditpluginsdir=/etc/audit/plugins.d
 make
 
@@ -104,7 +104,7 @@ BuildRequires: python3-devel
 Requires: python3-slip-dbus systemd-python3 >= 206-1
 Requires: python3-gobject >= 3.11
 Requires: dbus
-Requires: python3-dbus
+Requires: python3-dbus python3-pydbus
 Requires: polkit
 Requires: initscripts
 Requires(pre): /usr/sbin/useradd /usr/sbin/groupadd
@@ -173,10 +173,11 @@ chown -R setroubleshoot:setroubleshoot %{pkgvardatadir}
 %{pkgpythondir}/__pycache__/uuid.cpython*
 %{pkgpythondir}/__pycache__/xml_serialize.cpython*
 %dir %{pkgdatadir}
-%{pkgdatadir}/SetroubleshootFixit.py*
-%{pkgdatadir}/updater.py*
+%{pkgdatadir}/SetroubleshootFixit.py
+%{pkgdatadir}/SetroubleshootPrivileged.py
 %config(noreplace) %{pkgconfigdir}/%{name}.conf
 %config(noreplace) %{_sysconfdir}/dbus-1/system.d/org.fedoraproject.Setroubleshootd.conf
+%config(noreplace) %{_sysconfdir}/dbus-1/system.d/org.fedoraproject.SetroubleshootPrivileged.conf
 %attr(0700,setroubleshoot,setroubleshoot) %dir %{pkgvardatadir}
 %ghost %attr(0600,setroubleshoot,setroubleshoot) %{pkgdatabase}
 %ghost %attr(0600,setroubleshoot,setroubleshoot) %{pkgvardatadir}/email_alert_recipients
@@ -186,6 +187,7 @@ chown -R setroubleshoot:setroubleshoot %{pkgvardatadir}
 %{_mandir}/man8/setroubleshootd.8.gz
 %config /etc/audit/plugins.d/sedispatch.conf
 %{_datadir}/dbus-1/system-services/org.fedoraproject.Setroubleshootd.service
+%{_datadir}/dbus-1/system-services/org.fedoraproject.SetroubleshootPrivileged.service
 %{_datadir}/polkit-1/actions/org.fedoraproject.setroubleshootfixit.policy
 %config(noreplace) %{_sysconfdir}/dbus-1/system.d/org.fedoraproject.SetroubleshootFixit.conf
 %{_datadir}/dbus-1/system-services/org.fedoraproject.SetroubleshootFixit.service
@@ -206,6 +208,32 @@ SELinux troubleshoot legacy applet
 %{_bindir}/seappletlegacy
 
 %changelog
+* Wed Aug 12 2020 Vit Mojzis <vmojzis@redhat.com> - 3.3.24-1
+- Add 'fur' into shipped locales
+- Update translations (#1820570)
+- Log full reports with correct syslog identifier
+- Cancel pending alarm during AVC analyses
+
+* Mon Apr 27 2020 Vit Mojzis <vmojzis@redhat.com> - 3.3.23-1
+- browser: Check return value of Gdk.Screen().get_default() (#1574434)
+- Improve and unify error messages (#1763982)
+- setroubleshoot.util: Catch exceptions from sepolicy import
+- Add dpkg support
+- Do not refer to hardcoded selinux-policy rpm in signature
+- Make date/time format locale specific (#1812674)
+- Improve speed of plugin evaluation (#1794807)
+- Do not try to report a bug on None package
+- sealert: Drop unused import slib.dbus.service
+- Drop updater.py - it's not used and doesn't work
+- root user doesn't need to use SetroubleshootPrivileged API
+- Use pydbus, a modern Python dbus API, for SetroubleshootPrivileged
+- Report bug on a package which owns the related SELinux domain (#1811644)
+  https://pagure.io/setroubleshoot/issue/18
+- Add Local SELinux policy package version to analyses reports
+- setroubleshoot.utils.get_rpm_nvr_by_scontext add option to use DBUS method
+- Export setroubleshoot.utils.get_rpm_nvr_by_scontext via DBUS
+- setroubleshoot.util: get_rpm_nvr_by_type() and get_rpm_nvr_by_scontext()
+
 * Sat Jan 11 2020 Petr Lautrbach <plautrba@redhat.com> - 3.3.22-2
 - Log plugin exception traceback when log level is DEBUG
 - sepolicy.info() returns a generator, not a list (#1784564)
