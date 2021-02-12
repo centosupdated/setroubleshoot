@@ -1,7 +1,7 @@
 Summary: Helps troubleshoot SELinux problems
 Name: setroubleshoot
 Version: 3.3.24
-Release: 2%{?dist}
+Release: 3%{?dist}
 License: GPLv2+
 URL: https://pagure.io/setroubleshoot
 Source0: https://releases.pagure.org/setroubleshoot/%{name}-%{version}.tar.gz
@@ -10,6 +10,7 @@ Source1: %{name}.tmpfiles
 # i=1; for j in 00*patch; do printf "Patch%04d: %s\n" $i $j; i=$((i+1));done
 Patch0001: 0001-framework-Update-translations.patch
 Patch0002: 0002-framework-util-optimize-get_rpm_nvr_by_type-by-addin.patch
+Patch0003: 0003-framework-sealert-exit-on-any-connection-close.patch
 BuildRequires: gcc
 BuildRequires: libcap-ng-devel
 BuildRequires: intltool gettext python3 python3-devel
@@ -198,6 +199,9 @@ chown -R setroubleshoot:setroubleshoot %{pkgvardatadir}
 %doc AUTHORS COPYING ChangeLog DBUS.md NEWS README TODO
 
 %changelog
+* Tue Feb 02 2021 Vit Mojzis <vmojzis@redhat.com> - 3.3.24-3
+- sealert: exit on any connection close (#1875290)
+
 * Wed Jan 13 2021 Vit Mojzis <vmojzis@redhat.com> - 3.3.24-2
 - Optimize get_rpm_nvr_by_type by adding a cache (#1794807)
 - Stop building seappletlegacy (#1878792)
