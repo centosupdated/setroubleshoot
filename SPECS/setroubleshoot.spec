@@ -1,13 +1,16 @@
 Summary: Helps troubleshoot SELinux problems
 Name: setroubleshoot
-Version: 3.3.23
-Release: 1%{?dist}
+Version: 3.3.24
+Release: 3%{?dist}
 License: GPLv2+
 URL: https://pagure.io/setroubleshoot
 Source0: https://releases.pagure.org/setroubleshoot/%{name}-%{version}.tar.gz
 Source1: %{name}.tmpfiles
-# git format-patch -N setroubleshoot-3.3.23 -- framework
+# git format-patch -N setroubleshoot-3.3.24 -- framework
 # i=1; for j in 00*patch; do printf "Patch%04d: %s\n" $i $j; i=$((i+1));done
+Patch0001: 0001-framework-Update-translations.patch
+Patch0002: 0002-framework-util-optimize-get_rpm_nvr_by_type-by-addin.patch
+Patch0003: 0003-framework-sealert-exit-on-any-connection-close.patch
 BuildRequires: gcc
 BuildRequires: libcap-ng-devel
 BuildRequires: intltool gettext python3 python3-devel
@@ -62,7 +65,7 @@ to user preference. The same tools can be run on existing log files.
 
 %build
 autoreconf -f
-%configure PYTHON=%{__python3} --enable-seappletlegacy=yes --with-auditpluginsdir=/etc/audit/plugins.d
+%configure PYTHON=%{__python3} --enable-seappletlegacy=no --with-auditpluginsdir=/etc/audit/plugins.d
 make
 
 %install
@@ -195,19 +198,21 @@ chown -R setroubleshoot:setroubleshoot %{pkgvardatadir}
 %attr(0711,setroubleshoot,setroubleshoot) %dir %{_rundir}/setroubleshoot
 %doc AUTHORS COPYING ChangeLog DBUS.md NEWS README TODO
 
-%package legacy
-Summary: SELinux troubleshoot legacy applet
-
-Requires: gtk2
-Requires: %{name} = %{version}-%{release}
-
-%description legacy
-SELinux troubleshoot legacy applet
-
-%files legacy
-%{_bindir}/seappletlegacy
-
 %changelog
+* Tue Feb 02 2021 Vit Mojzis <vmojzis@redhat.com> - 3.3.24-3
+- sealert: exit on any connection close (#1875290)
+
+* Wed Jan 13 2021 Vit Mojzis <vmojzis@redhat.com> - 3.3.24-2
+- Optimize get_rpm_nvr_by_type by adding a cache (#1794807)
+- Stop building seappletlegacy (#1878792)
+- Update translations
+
+* Wed Aug 12 2020 Vit Mojzis <vmojzis@redhat.com> - 3.3.24-1
+- Add 'fur' into shipped locales
+- Update translations (#1820570)
+- Log full reports with correct syslog identifier
+- Cancel pending alarm during AVC analyses
+
 * Mon Apr 27 2020 Vit Mojzis <vmojzis@redhat.com> - 3.3.23-1
 - browser: Check return value of Gdk.Screen().get_default() (#1574434)
 - Improve and unify error messages (#1763982)
