@@ -1,4 +1,4 @@
-From e339956442fb7284bce31e132b0be7ad0f3badc5 Mon Sep 17 00:00:00 2001
+From b11bdcda95af7760befcc61384d5623ba30fd749 Mon Sep 17 00:00:00 2001
 From: Vit Mojzis <vmojzis@redhat.com>
 Date: Tue, 2 Feb 2021 13:18:49 +0100
 Subject: [PATCH] framework/sealert: exit on any connection close
@@ -9,7 +9,7 @@ error.
 
 This prevents "sealert" from hanging when setroubleshootd crashes.
 ---
- framework/src/sealert | 2 +-
+ src/sealert | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/framework/src/sealert b/framework/src/sealert
@@ -26,5 +26,5 @@ index 7839367..bae0c81 100755
              print("failed to connect to server: %s" % (strerror), file=sys.stderr)
              sys.exit(1)
 -- 
-2.29.2
+2.30.2
 

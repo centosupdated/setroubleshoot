@@ -1,4 +1,4 @@
-From 6fbf777bc59c005e04d4616b9aebeb7c7f0866c0 Mon Sep 17 00:00:00 2001
+From 9175db2fa9dda8ca712a8f13b6218e3e7e0036cc Mon Sep 17 00:00:00 2001
 From: Vit Mojzis <vmojzis@redhat.com>
 Date: Wed, 13 Jan 2021 12:43:54 +0100
 Subject: [PATCH] framework/util: optimize get_rpm_nvr_by_type by adding a
@@ -35,7 +35,7 @@ It could be caused by processing policy modules by lines, which quickly
 eliminates all lines not starting by "(type " (as opposed to comparing
 the regular expression with the whole file).
 ---
- framework/src/setroubleshoot/util.py | 86 +++++++++++++++++++++-------
+ src/setroubleshoot/util.py | 86 ++++++++++++++++++++++++++++----------
  1 file changed, 65 insertions(+), 21 deletions(-)
 
 diff --git a/framework/src/setroubleshoot/util.py b/framework/src/setroubleshoot/util.py
@@ -149,5 +149,5 @@ index 023d1c4..657c882 100755
  def get_rpm_nvr_by_scontext(scontext, use_dbus=False):
      """
 -- 
-2.29.2
+2.30.2
 
