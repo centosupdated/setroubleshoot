@@ -1,24 +1,28 @@
 Summary: Helps troubleshoot SELinux problems
 Name: setroubleshoot
-Version: 3.3.24
+Version: 3.3.26
 Release: 3%{?dist}
 License: GPLv2+
-URL: https://pagure.io/setroubleshoot
+URL: https://gitlab.com/setroubleshoot/framework
 Source0: https://releases.pagure.org/setroubleshoot/%{name}-%{version}.tar.gz
 Source1: %{name}.tmpfiles
-# git format-patch -N setroubleshoot-3.3.24 -- framework
+# git format-patch --src-prefix=a/framework/ --dst-prefix=b/framework/ -N setroubleshoot-3.3.26 -- . ':!doc/developers_guide.wiki' ':!test/README.testing'
 # i=1; for j in 00*patch; do printf "Patch%04d: %s\n" $i $j; i=$((i+1));done
-Patch0001: 0001-framework-Update-translations.patch
-Patch0002: 0002-framework-util-optimize-get_rpm_nvr_by_type-by-addin.patch
-Patch0003: 0003-framework-sealert-exit-on-any-connection-close.patch
+Patch0001: 0001-Stop-SetroubleshootFixit-after-10-seconds-of-inactiv.patch
+Patch0002: 0002-Do-not-use-Python-slip-package.patch
+Patch0003: 0003-Fix-typos-in-help-man-pages-and-developer-s-guide.patch
+Patch0004: 0004-Revert-Replace-pydbus-with-dasbus.patch
+Patch0005: 0005-Improve-after_first-email-filter-behavior.patch
+Patch0006: 0006-Update-translations.patch
 BuildRequires: gcc
+BuildRequires: make
 BuildRequires: libcap-ng-devel
 BuildRequires: intltool gettext python3 python3-devel
 BuildRequires: desktop-file-utils dbus-glib-devel gtk2-devel libnotify-devel audit-libs-devel libselinux-devel polkit-devel
 BuildRequires: python3-libselinux python3-pydbus python3-gobject gtk3-devel
 Requires: %{name}-server = %{version}-%{release} 
 Requires: gtk3, libnotify
-Requires: libreport-gtk >= 2.2.1-2, libreport-python3
+Requires: libreport-gtk >= 2.2.1-2, python3-libreport
 Requires: python3-gobject, python3-pydbus
 Requires(post): desktop-file-utils
 Requires(post): dbus
@@ -104,7 +108,7 @@ Requires: libselinux-python3  >= 2.1.5-1
 Requires: policycoreutils-python-utils
 BuildRequires: intltool gettext python3
 BuildRequires: python3-devel
-Requires: python3-slip-dbus systemd-python3 >= 206-1
+Requires: systemd-python3 >= 206-1
 Requires: python3-gobject >= 3.11
 Requires: dbus
 Requires: python3-dbus python3-pydbus
@@ -199,6 +203,25 @@ chown -R setroubleshoot:setroubleshoot %{pkgvardatadir}
 %doc AUTHORS COPYING ChangeLog DBUS.md NEWS README TODO
 
 %changelog
+* Fri Feb 25 2022 Vit Mojzis <vmojzis@redhat.com> - 3.3.26-3
+- Update translations (#2017299)
+
+* Fri Feb 11 2022 Vit Mojzis <vmojzis@redhat.com> - 3.3.26-2
+- Improve after_first email filter behavior (#2050734)
+
+* Fri Dec 10 2021 Vit Mojzis <vmojzis@redhat.com> - 3.3.26-1
+- Revert "Replace pydbus with dasbus"
+- Fix typos in --help, man pages and developer's guide (#2028226)
+- Do not use Python slip package
+- Stop SetroubleshootFixit after 10 seconds of inactivity
+- Fix plugin exception reporting
+- export alert dbus signal
+- Make sure local_policy_package is not None
+- sealert: add "Last Seen" column to alert list
+
+* Mon Sep 27 2021 Vit Mojzis <vmojzis@redhat.com> - 3.3.24-4
+- Update translations (#1962030)
+
 * Tue Feb 02 2021 Vit Mojzis <vmojzis@redhat.com> - 3.3.24-3
 - sealert: exit on any connection close (#1875290)
 
@@ -1949,4 +1972,3 @@ it has already been seen
 
 * Fri May 19 2006 John Dennis <jdennis@redhat.com> - 0.1-1
 - Initial build.
-
