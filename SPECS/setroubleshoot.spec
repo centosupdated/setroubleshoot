@@ -4,7 +4,7 @@
 Summary: Helps troubleshoot SELinux problems
 Name: setroubleshoot
 Version: 3.3.28
-Release: 3%{?dist}
+Release: 4%{?dist}
 License: GPLv2+
 URL: https://gitlab.com/setroubleshoot/setroubleshoot
 Source0: https://gitlab.com/setroubleshoot/setroubleshoot/-/archive/%{version}/setroubleshoot-%{version}.tar.gz
@@ -12,7 +12,8 @@ Source1: %{name}.tmpfiles
 Source2: %{name}.sysusers
 # git format-patch -N 3.3.28
 # i=1; for j in 00*patch; do printf "Patch%04d: %s\n" $i $j; i=$((i+1));done
-Patch001: 0001-Update-translations.patch
+Patch0001: 0001-Fix-couple-of-typos.patch
+Patch0002: 0002-Update-translations.patch
 BuildRequires: gcc
 BuildRequires: make
 BuildRequires: libcap-ng-devel
@@ -190,6 +191,10 @@ to user preference. The same tools can be run on existing log files.
 %doc AUTHORS COPYING ChangeLog DBUS.md NEWS README TODO
 
 %changelog
+* Wed Sep 07 2022 Vit Mojzis <vmojzis@redhat.com> - 3.3.28-4
+- Update translations (#2062661)
+- Fix couple of typos
+
 * Wed Mar 09 2022 Vit Mojzis <vmojzis@redhat.com> - 3.3.28-3
 - Update translations (#2017386)
 
